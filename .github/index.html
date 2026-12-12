@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10231c">
+<title>Secret Santa Syndicate 2026</title>
+<style>
+:root{--pine:#10231c;--pine2:#1c382c;--gold:#e7c77e;--cream:#fff8e9;--muted:#b8c7bd;--red:#a7443b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at 50% -10%,#426b50 0,transparent 48%),linear-gradient(145deg,#091510,#10231c 58%,#172b22);overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-12px;width:4px;height:4px;border-radius:50%;background:#fff9;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(35px);opacity:.1}}
+.wrap{position:relative;z-index:1;min-height:100vh;display:grid;place-items:center;padding:24px 14px}
+.card{width:min(100%,570px);padding:clamp(25px,6vw,48px);text-align:center;border:1px solid #e7c77e66;border-radius:28px;background:linear-gradient(145deg,#1c382cf2,#102019f5);box-shadow:0 25px 90px #0009,inset 0 1px #ffffff18;position:relative;overflow:hidden;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.card:before{content:"";position:absolute;inset:10px;border:1px solid #e7c77e22;border-radius:20px;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.kicker{font:700 10px Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.santa{font-size:44px;margin:13px 0 4px;filter:drop-shadow(0 7px 15px #0007);animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+h1{font-size:clamp(38px,9vw,56px);line-height:.98;font-weight:normal;margin:10px 0;color:#fff4dc}
+.subtitle{font:13px/1.7 Arial,sans-serif;color:var(--muted);max-width:390px;margin:14px auto 23px}
+.rule{width:74px;height:1px;background:var(--gold);opacity:.7;margin:22px auto}
+.field{text-align:left;margin:16px 0}
+label{display:block;font:700 11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin:0 0 9px}
+input[type=text]{width:100%;border:1px solid #e7c77e55;border-radius:13px;padding:15px 16px;background:#0b1712;color:var(--cream);font:16px Arial,sans-serif;outline:none}
+input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e7c77e1b}
+.upload{display:block;border:1px dashed #e7c77e88;border-radius:15px;padding:18px;background:#0b171277;text-align:center;cursor:pointer;transition:.2s}
+.upload:hover{background:#ffffff0b;border-color:var(--gold)}
+.upload strong{display:block;font:700 13px Arial,sans-serif;color:var(--cream);margin-bottom:5px}
+.upload span{font:11px/1.5 Arial,sans-serif;color:var(--muted)}
+input[type=file]{display:none}
+#preview{display:none;max-width:130px;max-height:150px;object-fit:cover;border-radius:12px;margin:14px auto 0;border:2px solid var(--gold);box-shadow:0 8px 22px #0007}
+.btn{border:0;border-radius:999px;padding:15px 25px;background:linear-gradient(135deg,#f5dfa2,#c89b4c);color:#1a241c;font:800 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 22px #0005;transition:transform .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:#253c30;color:var(--cream);border:1px solid #e7c77e66;box-shadow:none}
+.tiny{font:11px/1.6 Arial,sans-serif;color:#91a397;margin-top:17px}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#030806d9;z-index:10;display:grid;place-items:center;padding:18px;backdrop-filter:blur(7px);animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modalbox{width:min(100%,430px);padding:28px 23px;border:1px solid #e7c77e99;border-radius:22px;background:linear-gradient(145deg,#203d30,#102019);text-align:center;box-shadow:0 25px 80px #000b;animation:pop .35s cubic-bezier(.2,.9,.2,1)}
+@keyframes pop{from{transform:scale(.88) translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.modalicon{font-size:42px;margin-bottom:8px}
+.modal h2{font-size:27px;font-weight:normal;color:var(--gold);margin:5px 0 12px}
+.modal p{font:13px/1.7 Arial,sans-serif;color:var(--cream)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.actions .btn{flex:1;min-width:130px}
+#resultName{font-size:clamp(25px,6vw,34px);color:var(--gold);line-height:1.2;padding:22px 12px;border:1px solid #e7c77e88;border-radius:17px;background:#0b1712;margin:20px 0}
+#result{animation:rise .65s both}
+.error{font:12px Arial,sans-serif;color:#ffc5bd;margin-top:10px;min-height:16px}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main class="wrap">
+<section class="card">
+  <div class="kicker">A little mystery • A lot of joy</div>
+  <div class="santa">🎅🏻 ✦ 🎄</div>
+  <h1>Secret<br>Santa</h1>
+  <p class="subtitle">Satu nama. Satu hadiah. Satu rahasia.<br>Masuk dulu, Santa mau memastikan identitasmu. 👀</p>
+  <div class="rule"></div>
+
+  <div id="formArea">
+    <div class="field">
+      <label for="participantCode">Nomor peserta kamu</label>
+      <input id="participantCode" type="text" inputmode="numeric" maxlength="3" placeholder="Contoh: 199" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Pas foto / selfie</label>
+      <label class="upload" for="photo">
+        <strong>📸 Pilih foto wajahmu</strong>
+        <span>Pastikan wajah terlihat jelas. Foto hanya dipratinjau di perangkat ini.</span>
+        <img id="preview" alt="Pratinjau foto yang dipilih">
+      </label>
+      <input id="photo" type="file" accept="image/*" capture="user">
+    </div>
+    <button class="btn" id="continueBtn" type="button">Lanjut ke pemeriksaan</button>
+    <div class="error" id="formError"></div>
+    <p class="tiny">Jangan pakai nomor peserta teman. Santa punya daftar sendiri. 🎁</p>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="kicker">Misi rahasia untukmu</div>
+    <div class="santa">💌</div>
+    <p class="subtitle">Kamu bertugas menyiapkan hadiah untuk...</p>
+    <div id="resultName"></div>
+    <p class="subtitle">Ssst! Jangan bocorkan nama ini. Sampai hari tukar kado! 🤫</p>
+  </div>
+</section>
+</main>
+
+<div class="modal hidden" id="identityModal" role="dialog" aria-modal="true" aria-labelledby="identityTitle">
+ <div class="modalbox">
+  <div class="modalicon">🧐📸</div>
+  <div class="kicker">Pemeriksaan Santa • 01</div>
+  <h2 id="identityTitle">BENERAN LU KAN???</h2>
+  <p>Ini beneran foto muka lu sendiri, kan? Bukan foto teman, artis Korea, atau foto profil mantan? Santa butuh kejujuran, bukan photogenic doang. 😂</p>
+  <div class="actions">
+   <button class="btn secondary" id="noBtn" type="button">Eh, bukan...</button>
+   <button class="btn" id="yesBtn" type="button">IYA, SUMPAH! 😇</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal hidden" id="warningModal" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
+ <div class="modalbox">
+  <div class="modalicon">🚨🎅</div>
+  <div class="kicker">Peringatan Santa • 02</div>
+  <h2 id="warningTitle">WOI, JANGAN CURANG!</h2>
+  <p>Pastikan nomor yang kamu masukkan adalah nomor milikmu sendiri. Jangan pakai nomor teman demi mengintip jatah hadiah orang lain. Santa punya CCTV... katanya. 👀</p>
+  <p><strong>Sudah yakin nomor dan fotonya benar?</strong></p>
+  <div class="actions">
+   <button class="btn secondary" id="backBtn" type="button">Cek lagi</button>
+   <button class="btn" id="submitBtn" type="button">Gas, buka undian! 🎁</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const DRAWS = {"239": {"name": "Cahya Farhan Muhammad", "recipient": "Ivani Ananda Sajidah"}, "243": {"name": "Haydar", "recipient": "Cika Aprillia Hendriana"}, "247": {"name": "Rachmat Adriansyah", "recipient": "Maritha Elsadah Sephira"}, "263": {"name": "Ivani Ananda Sajidah", "recipient": "Haydar"}, "269": {"name": "Lancana Ikbar Arta Mudianto", "recipient": "Cahya Farhan Muhammad"}, "287": {"name": "Cika Aprillia Hendriana", "recipient": "Lancana Ikbar Arta Mudianto"}, "316": {"name": "Maritha Elsadah Sephira", "recipient": "Rachmat Adriansyah"}};
+const codeInput = document.getElementById('participantCode');
+const photoInput = document.getElementById('photo');
+const preview = document.getElementById('preview');
+const formError = document.getElementById('formError');
+const identityModal = document.getElementById('identityModal');
+const warningModal = document.getElementById('warningModal');
+let photoSelected = false;
+
+for(let i=0;i<34;i++){
+ const flake=document.createElement('i');
+ flake.style.left=Math.random()*100+'%';
+ flake.style.animationDuration=(7+Math.random()*10)+'s';
+ flake.style.animationDelay=(-Math.random()*15)+'s';
+ flake.style.opacity=(.25+Math.random()*.65);
+ document.getElementById('snow').appendChild(flake);
+}
+photoInput.addEventListener('change',()=>{
+ const file=photoInput.files && photoInput.files[0];
+ if(!file){photoSelected=false;preview.style.display='none';return;}
+ if(!file.type.startsWith('image/')){formError.textContent='File harus berupa foto ya.';photoInput.value='';return;}
+ photoSelected=true;
+ preview.src=URL.createObjectURL(file);
+ preview.style.display='block';
+ formError.textContent='';
+});
+document.getElementById('continueBtn').addEventListener('click',()=>{
+ formError.textContent='';
+ const code=codeInput.value.trim();
+ if(!/^\d{3}$/.test(code)){formError.textContent='Masukkan nomor peserta 3 digit dulu.';return;}
+ if(!DRAWS[code]){formError.textContent='Nomor belum terdaftar. Cek lagi daftar peserta, ya.';return;}
+ if(!photoSelected){formError.textContent='Foto selfie dulu, Santa perlu lihat wajahmu. 📸';return;}
+ identityModal.classList.remove('hidden');
+});
+document.getElementById('noBtn').addEventListener('click',()=>{
+ identityModal.classList.add('hidden');
+ formError.textContent='Silakan pilih foto yang benar. Santa tidak menghakimi... mungkin. 😏';
+});
+document.getElementById('yesBtn').addEventListener('click',()=>{
+ identityModal.classList.add('hidden');
+ warningModal.classList.remove('hidden');
+});
+document.getElementById('backBtn').addEventListener('click',()=>warningModal.classList.add('hidden'));
+document.getElementById('submitBtn').addEventListener('click',()=>{
+ const code=codeInput.value.trim();
+ warningModal.classList.add('hidden');
+ document.getElementById('formArea').classList.add('hidden');
+ const result=document.getElementById('result');
+ document.getElementById('resultName').textContent=DRAWS[code].recipient;
+ result.classList.remove('hidden');
+});
+</script>
+</body>
+</html>
